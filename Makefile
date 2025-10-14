@@ -7,7 +7,8 @@ SRCS-y := src/main.c src/socket.c src/config.c src/client.c src/mbuf_cache.c src
           src/icmp6.c src/neigh.c src/vxlan.c src/csum.c src/bond.c src/lldp.c\
           src/rss.c src/ip_list.c src/http_parse.c src/trace.c
 
-GCC_VERSION := $(shell gcc -dumpversion | cut -f1 -d.)
+CC ?= gcc
+GCC_VERSION := $(shell $(CC) -dumpversion | cut -f1 -d.)
 
 CFLAGS_OPT :=
 ifeq ($(shell [ $(GCC_VERSION) -ge 9 ] && echo yes),yes)
@@ -38,7 +39,11 @@ else
 
 SRCS-y += src/virtio-user.c
 
+ifneq ($(strip $(PKG_CONFIG_PATH)),)
+PKGCONF = PKG_CONFIG_PATH=$(PKG_CONFIG_PATH) pkg-config
+else
 PKGCONF = pkg-config
+endif
 
 ifneq ($(shell $(PKGCONF) --exists libdpdk && echo 0),0)
 $(error "no installation of DPDK found")
@@ -51,7 +56,7 @@ CFLAGS += -DDPERF_DEBUG
 endif
 
 CFLAGS += -DHTTP_PARSE
-CFLAGS += $(CFLGAS_OPT) -DALLOW_EXPERIMENTAL_API
+CFLAGS += $(CFLAGS_OPT) -DALLOW_EXPERIMENTAL_API
 CFLAGS += $(shell $(PKGCONF) --cflags libdpdk)
 CFLAGS += $(CFLAGS_OPT)
 
@@ -63,7 +68,7 @@ LDFLAGS += $(LDFLAGS2)
 
 build/$(APP): $(SRCS-y)
 	mkdir -p build
-	gcc $(CFLAGS) $(SRCS-y) -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $(SRCS-y) -o $@ $(LDFLAGS)
 
 clean:
 	rm -rf build/
