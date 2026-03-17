@@ -189,6 +189,10 @@ struct config {
     int listen;
     int listen_num;
 
+    /* queue depth: 0 = use default (NB_RXD/NB_TXD) */
+    int nb_rxd;
+    int nb_txd;
+
     struct ip_group client_ip_group;
     struct ip_group server_ip_group;
     struct ip_list  dip_list;

@@ -88,6 +88,7 @@ static int config_parse_disable_ack(int argc, char *argv[], void *data);
 static int config_parse_retransmit_timeout(int argc, char *argv[], void *data);
 static int config_parse_neigh_ignore(int argc, char *argv[], void *data);
 static int config_parse_flow_isolate(int argc, char *argv[], void *data);
+static int config_parse_queue_depth(int argc, char *argv[], void *data);
 
 #define _DEFAULT_STR(s) #s
 #define DEFAULT_STR(s)  _DEFAULT_STR(s)
@@ -147,6 +148,7 @@ static struct config_keyword g_config_keywords[] = {
     {"retransmit_timeout", config_parse_retransmit_timeout, "Seconds[" DEFAULT_STR(RTO_MIN)"-" DEFAULT_STR(RTO_MAX)"], default " DEFAULT_STR(RTO_DEFAULT)},
     {"neigh_ignore", config_parse_neigh_ignore, ""},
     {"flow_isolate", config_parse_flow_isolate, ""},
+    {"queue_depth", config_parse_queue_depth, "Number [Number], RX [TX] descriptors, eg 1024 or 1024 512"},
     {NULL, NULL, NULL}
 };
 
@@ -1714,6 +1716,40 @@ static int config_parse_flow_isolate(int argc, char *argv[], void *data)
         return -1;
     }
     cfg->flow_isolate = true;
+    return 0;
+}
+
+static int config_parse_queue_depth(int argc, char *argv[], void *data)
+{
+    int rx = 0;
+    int tx = 0;
+    struct config *cfg = data;
+
+    if ((argc < 2) || (argc > 3)) {
+        return -1;
+    }
+
+    if (cfg->nb_rxd || cfg->nb_txd) {
+        printf("Error: duplicate queue_depth\n");
+        return -1;
+    }
+
+    rx = config_parse_number(argv[1], false, false);
+    if (rx <= 0) {
+        return -1;
+    }
+
+    if (argc == 2) {
+        tx = rx;
+    } else {
+        tx = config_parse_number(argv[2], false, false);
+        if (tx <= 0) {
+            return -1;
+        }
+    }
+
+    cfg->nb_rxd = rx;
+    cfg->nb_txd = tx;
     return 0;
 }
 

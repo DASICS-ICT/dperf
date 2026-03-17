@@ -124,6 +124,22 @@ int port_config(struct netif_port *port)
         return -1;
     }
 
+    /* use config value if set, else default */
+    if (g_config.nb_rxd) {
+        nb_rxd = g_config.nb_rxd;
+    }
+    if (g_config.nb_txd) {
+        nb_txd = g_config.nb_txd;
+    }
+
+    /* cap at compile-time max (array sizes) */
+    if (nb_rxd > NB_RXD) {
+        nb_rxd = NB_RXD;
+    }
+    if (nb_txd > NB_TXD) {
+        nb_txd = NB_TXD;
+    }
+
     if (nb_rxd > dev_info.rx_desc_lim.nb_max) {
         nb_rxd = dev_info.rx_desc_lim.nb_max;
     }
