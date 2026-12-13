@@ -148,6 +148,8 @@ int port_config(struct netif_port *port)
         nb_txd = dev_info.tx_desc_lim.nb_max;
     }
 
+    printf("Effective queue depth: RXD=%d TXD=%d\n", nb_rxd, nb_txd);
+
     if (g_config.flow_isolate) {
         if (rte_flow_isolate(port->id, 1, NULL) < 0) {
             printf("Warning: flow_solate is not supported at port %d.\n", port->id);
